@@ -1,0 +1,29 @@
+# Live-Map: Project Specification
+
+## Mission Objective
+Build **Live-Map**, a SaaS platform designed to reverse-engineer GitHub repositories into highly interactive Architecture Diagrams.
+
+## Core Architecture
+
+### 1. The Ingestor (Vercel)
+- **Framework & Deployment:** Next.js application deployed on Vercel.
+- **Functionality:** Expose an API route that securely accepts a GitHub Repository URL as input.
+- **Data Acquisition:** Leverage the GitHub API to traverse the file tree and fetch raw source code content.
+- **Focus Areas:** Explicitly prioritize the extraction and parsing of structural metadata files such as `package.json`, `requirements.txt`, alongside core logic, entry points, and service configurations.
+
+### 2. The Architect Agent (Gemini/Claude)
+- **AI Integration:** Utilize large language models (Gemini or Claude) as the analysis engine.
+- **Analysis Execution:** Formulate specialized prompts instructing the AI to read the ingested code and specifically extract:
+  - **Nodes:** Infrastructure components, Microservices, Databases, Message Queues, API Gateways, etc.
+  - **Edges:** Communication pathways including HTTP calls, SQL queries, gRPC connections, Kafka events, and other internal/external interactions.
+- **Data Output:** Ensure the LLM returns a rigidly structured JSON object cleanly formatted as "Nodes" and "Edges," directly compatible with React Flow's state requirements.
+
+### 3. The Visual Engine (React Flow)
+- **Frontend Stack:** Build a dynamic React frontend utilizing **React Flow** for canvas rendering. Integrate TanStack Query (React Query) for efficient data fetching and caching state.
+- **Core Feature:** Render the AI-generated JSON into an interactive, explorable node-based diagram.
+- **Auto-Layout Mechanisms:** Implement automated hierarchical or directed graph layout algorithms actively utilizing **Dagre.js**. This ensures upon first load, the diagram appears professional, organized, and untangled without manual user intervention.
+
+### 4. The Memory & State (Supabase)
+- **Database & Storage:** Utilize **Supabase** (PostgreSQL) as the persistent, primary memory layer.
+- **Snapshot Storage:** Store all generated and parsed JSON graph structures securely.
+- **Time-Travel Feature:** Implement an interactive "Time-Travel" UI slider. By querying historical architectural snapshots stored in Supabase (indexed by timestamp or Git commit history), users can smoothly slide back in time to visually inspect how the repository’s architecture existed historically (e.g., 3 months prior).

@@ -1,0 +1,111 @@
+# Live-Map: Comprehensive Master Execution Plan
+
+This document outlines the detailed, step-by-step tasks required to build the Live-Map project, ensuring it remains an unrivaled architectural visualization tool.
+
+---
+
+## Phase 1: Core Infrastructure & Ingestion
+
+### Setup & Authentication
+- [ ] Initialize Next.js 15 (App Router) project with Tailwind CSS and TypeScript.
+- [ ] Set up Supabase project (Postgres DB + Auth).
+- [ ] Implement GitHub OAuth integration via Supabase.
+- [ ] Create authenticated dashboard layout and routing structure.
+
+### The Ingestor API (Vercel)
+- [ ] **GitHub API Integration:**
+  - Create secure server-side fetching utilities (`octokit` or native Fetch) utilizing the authenticated user's access token to support private repositories.
+- [ ] **File Tree Traversal:**
+  - Build an algorithm to recursively fetch a repository's directory structure.
+  - Implement filtering logic to instantly ignore non-architectural noise (e.g., `.git`, `node_modules`, `dist`, static assets).
+- [ ] **Content Extraction:**
+  - Build specialized extractors for critical metadata files: `package.json`, `pom.xml`, `requirements.txt`, `docker-compose.yml`, `README.md`.
+  - Fetch raw text content of core logic files, entry points (e.g., `index.ts`, `main.go`), and configuration files.
+
+---
+
+## Phase 2: The Architect Agent (AI Inference Engine)
+
+### Prompt Engineering & API Integration
+- [ ] Integrate Vercel AI SDK or direct Gemini/Claude API clients within Next.js API Routes (or edge functions for speed).
+- [ ] **Prompt Formulation - Node Extraction:**
+  - Craft prompts guiding the LLM to identify distinct services, databases (Postgres, Redis), message brokers (Kafka, RabbitMQ), and external 3rd party APIs based on the ingested code context.
+- [ ] **Prompt Formulation - Edge Extraction (The "Implied" Rule):**
+  - Explicitly instruct the AI to look for environmental variables, configuration maps, and named imports (e.g., identifying that a Node uses a Redis URL env var indicates a connection to a Redis node).
+- [ ] **Response Validation:**
+  - Implement strict JSON schema validation (e.g., using `zod`) to ensure the LLM returns exactly the format React Flow expects: `{ nodes: [], edges: [] }`. If validation fails, trigger a self-correction retry within the LLM prompt loop.
+
+---
+
+## Phase 3: The Visual Engine (React Flow)
+
+### Base Integration & Layout
+- [ ] Install and configure React Flow.
+- [ ] **Auto-Layout Implementation:**
+  - Integrate `dagre` or `elkjs` to automatically calculate positions for nodes based on their edge relationships, preventing a "tangled mess" upon initial load.
+- [ ] **Custom Node Types:**
+  - Build beautiful, Tailwind-styled custom React Flow nodes for different entity types (e.g., a specific icon/color for Databases, a different one for APIs, another for message queues).
+- [ ] **State Management:**
+  - Implement TanStack Query (React Query) to manage the asynchronous fetching of graph data from the backend and caching the state locally.
+
+### Interactions & UX
+- [ ] Implement custom edge routing (e.g., smoothstep or bezier) for clarity.
+- [ ] Add interactive tooltips when hovering over nodes or edges (e.g., showing the specific source file the edge was deduced from).
+- [ ] Implement a minimal-map/overview component in the bottom corner of the canvas.
+
+---
+
+## Phase 4: State, Memory & "Time-Travel"
+
+### Database Architecture (Supabase)
+- [ ] Design Postgres schema for `Repositories` (id, url, owner).
+- [ ] Design schema for `GraphSnapshots` (id, repository_id, commit_hash, generated_at, graph_json_blob).
+
+### "Time-Travel" UI Feature
+- [ ] Build a timeline slider component at the bottom of the dashboard UI.
+- [ ] Connect the slider to fetch specific historical `GraphSnapshots` based on timestamp or Git commit history selected by the user.
+- [ ] Implement smooth React Flow state transitions when switching between historical graph views.
+
+---
+
+## Phase 5: The "Risk Heatmap" Mode
+
+### AI Analysis Updates
+- [ ] Modify the backend AI Agent to conduct a secondary pass analyzing code quality metrics.
+- [ ] Prompt the AI to estimate cyclomatic complexity, identify massive monolithic files ("God Objects"), and gauge general code smell.
+- [ ] Inject a `riskScore` (0-100) and `healthStatus` ('healthy', 'warning', 'critical') property into the generated JSON for every node.
+
+### React Flow Updates
+- [ ] Create a "Show Risk" toggle switch in the UI.
+- [ ] Update Custom Node components to listen to the toggle state.
+  - Apply distinct Tailwind classes (e.g., `bg-red-500`, `border-red-600`) to nodes with critical health status.
+  - Apply `bg-green-500` to healthy nodes.
+
+---
+
+## Phase 6: "Chat with the Map" Mode
+
+### Conversational Architecture
+- [ ] Create an overlay/drawer chat interface alongside the React Flow diagram using Vercel AI SDK React hooks (`useChat`).
+- [ ] **Context Injection:** Ensure the complete graph JSON structure is prepended as a system prompt to the LLM upon every query, giving it total awareness of the current diagram.
+- [ ] **Blast-Radius & Trace Logic:** Prompt the LLM specifically to handle "what-if" scenarios (e.g., tracing upstream/downstream failures).
+
+### Bidirectional UI Sync
+- [ ] Define custom tool/function calls within the AI SDK that the LLM can trigger.
+  - Provide a function `highlightNode(nodeId)` that the AI can call, which emits a frontend event causing the corresponding React Flow node to pulse or zoom into view.
+- [ ] Add "Ask AI About This" buttons to the tooltip of every node on the canvas, pre-filling the chat input.
+
+---
+
+## Phase 7: Open Source "Trojan Horse" Strategy
+
+### Package Decoupling & Engineering
+- [ ] Isolate the core code-ingestion and LLM-parsing logic into a modular `/packages/react-live-arch` workspace.
+- [ ] Refactor the logic to accept agnostic ASTs or raw file arrays instead of relying solely on Live-Map's specific GitHub integration.
+- [ ] Export standard TypeScript definitions for the expected Node and Edge output format.
+
+### Publishing & Community
+- [ ] Write a comprehensive technical `README.md` containing integration guides and code examples demonstrating how to pipe data into React Flow.
+- [ ] Subtly include branding and links back to the SaaS version of Live-Map ("Powered by the Live-Map engine").
+- [ ] Publish the package to `npm` under the name `react-live-arch`.
+- [ ] Create an example repository demonstrating the usage of `react-live-arch` in a standard Vite React project to reduce onboarding friction for other developers.

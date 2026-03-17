@@ -1,0 +1,25 @@
+# Live-Map: Technology Plan
+
+## Frontend
+- **Framework:** Next.js 15 (App Router)
+- **Styling:** Tailwind CSS
+
+## Visualization
+- **Library:** React Flow (Industry standard for graph UIs)
+
+## Backend
+- **Environment:** Vercel Serverless Functions
+- **Primary Role:** Orchestrating the AI analysis and data ingestion
+
+## Database & Storage
+- **Provider:** Supabase (Postgres)
+- **Primary Role:** Storing repository metadata and historical graph snapshots for "Time-Travel" functionality
+
+## Authentication
+- **Provider:** Supabase Auth
+- **Implementation:** GitHub OAuth (required for both login and fetching private/public repository data securely)
+
+## Core Analysis Constraint (The "Implied Edge" Rule)
+- The AI Architect Agent must go beyond static code analysis.
+- It must proactively identify **"implied" connections**.
+- **Example Required Behavior:** If Service A's configuration or code relies on an environment variable like `SERVICE_B_URL` (or similar naming structures indicating a dependency), the AI *must* deduce this relationship and draw an Edge (connection line) between Service A and Service B, even if a hardcoded URL string is never present in the source files.

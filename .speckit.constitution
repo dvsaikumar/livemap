@@ -1,0 +1,26 @@
+# Code Quality Principles
+- **Readability & Maintainability:** Code must be easily readable by others. Variables, functions, and classes should have clear and descriptive names. Complex logic must be accompanied by explanatory comments.
+- **Modularity (DRY & SOLID):** Follow the DRY (Don't Repeat Yourself) principle. Build small, single-responsibility functions and components. Adhere to SOLID principles where applicable.
+- **Type Safety & Strictness:** Use static typing (e.g., TypeScript) rigorously. Avoid `any` types; prefer `unknown` if a type is truly indeterminate. Ensure zero linting and compiling errors before merging.
+- **Error Handling & Logging:** Do not fail silently. All potential error states must be gracefully handled, caught, and logged with sufficient context to aid rapid debugging.
+
+# Testing Standards
+- **Test-Driven Development (TDD) Mindset:** Write tests in parallel with features.
+- **Testing Pyramid:**
+  - *Unit Tests:* Essential for all utility functions, reducers, and core business logic.
+  - *Integration Tests:* Validate that multiple components or systems (like database and API) interact correctly.
+  - *End-to-End (E2E) Tests:* Required for critical user flows (e.g., authentication, checkout, complex form submissions).
+- **High Coverage Thresholds:** Maintain high test coverage (e.g., 80%+) for new code. Regressions must be backed by a new regression test.
+- **Determinism:** Tests must be reliable and deterministic. Properly mock APIs, random number generators, and time constraints to avoid flaky tests.
+
+# User Experience (UX) Consistency
+- **Design System Native:** All UI elements must strictly adhere to the internal Design System (colors, spacing, typography, motion). Avoid custom styles that break standard patterns.
+- **Accessibility First (a11y):** Applications must comply with WCAG standards. This includes utilizing semantic HTML, proper contrast ratios, full keyboard navigability, and appropriate ARIA landmarks/attributes.
+- **Responsive Layouts:** The experience should be seamless on desktop, tablet, and mobile. Develop with a mobile-first or highly adaptive mindset.
+- **State Transparency:** Always communicate state to the user. Use clear loading indicators for async actions, distinct success/error toast notifications, and helpful empty states.
+
+# Performance Requirements
+- **Optimized Rendering:** Prevent unnecessary DOM re-renders in frontend frameworks (using memoization, distinct state boundaries). Complex logic should not block the main thread.
+- **Resource Management:** Aggressively optimize assets. Images should be in modern formats (WebP/AVIF) and correctly sized. Employ lazy loading for non-critical assets and code splitting for routes.
+- **Network Efficiency:** Minimize API payloads. Implement thoughtful data caching, request deduplication, and avoid N+1 query problems on the backend.
+- **Vitals Monitoring:** Adhere to Core Web Vitals thresholds (LCP, FID, CLS). Regularly monitor and profile production bundle sizes to prevent bloat.
